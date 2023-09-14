@@ -1,76 +1,121 @@
 # FilzaArduino Library Wiki
 
-Welcome to the FilzaArduino Library Wiki! This wiki provides comprehensive documentation for the FilzaArduino library, a robust and user-friendly library designed to simplify file operations on an SD card when using an Arduino.
-
-## Table of Contents
-1. [Introduction](#introduction)
-2. [Installation](#installation)
-3. [Usage](#usage)
-4. [API Reference](#api-reference)
-5. [Examples](#examples)
-6. [Future Enhancements](#future-enhancements)
-7. [Contributing](#contributing)
-
 ## Introduction
-FilzaArduino provides a high-level, intuitive interface for creating, reading, and writing files, making it significantly easier to work with files on an SD card.
+
+The FilzaArduino library is a powerful and flexible library for working with files and directories on an SD card using an Arduino. It provides a high-level, easy-to-use API for creating, reading, writing, moving, and deleting files, as well as creating, listing, and removing directories.
+
+## Features
+
+The FilzaArduino library includes the following features:
+
+- **File Operations**: Open, close, read, write, move, rename, and delete files.
+- **Directory Operations**: Create, list, and remove directories.
+- **File Information**: Get the size of a file and calculate its checksum.
+- **Timestamps**: Get and set the creation, access, and modification timestamps of files.
+- **Debugging**: Print debug messages to the serial monitor.
+
+## Dependencies
+
+The FilzaArduino library depends on the following libraries:
+
+1. **SD Library**: This is a standard library included with the Arduino IDE. It provides functions for reading from and writing to SD cards.
+2. **SdFat Library**: This is a more advanced library for working with SD cards. It provides additional features not found in the standard SD library, such as support for long filenames and the ability to get and set file timestamps.
 
 ## Installation
-To install the FilzaArduino library, download the latest release from the GitHub repository and add it to your Arduino IDE.
+
+To install the FilzaArduino library:
+
+1. Download the latest version of the library from the GitHub repository.
+2. Open the Arduino IDE.
+3. Go to Sketch > Include Library > Add .ZIP Library...
+4. Navigate to the downloaded .zip file and click Open.
+
+The FilzaArduino library should now be installed and ready to use.
 
 ## Usage
-To use the FilzaArduino library, include the `FilzaArduino.h` header file in your sketch and create a `FilzaArduino` object for the file you want to work with.
 
-## API Reference
-- `FilzaArduino(const char *path, const char *filename)`: Constructor that creates a `FilzaArduino` object for a file located at the specified path.
-- `~FilzaArduino()`: Destructor that closes the file if it's open.
-- `bool exists()`: Checks if the file exists.
-- `bool remove()`: Removes the file.
-- `bool open(uint8_t mode)`: Opens the file in the specified mode.
-- `void close()`: Closes the file.
-- `void save(float value)`: Saves a float value to the file.
-- `float read()`: Reads a float value from the file.
-- `void writeLine(const String &line)`: Writes a line to the file.
-- `String readLine()`: Reads a line from the file.
-- `void writeBytes(const uint8_t *buffer, size_t size)`: Writes bytes to the file.
-- `size_t readBytes(uint8_t *buffer, size_t size)`: Reads bytes from the file.
-
-## Examples
 Here's an example of how to use the FilzaArduino library:
 
 ```cpp
 #include "FilzaArduino.h"
 
-void setup() {
-  Serial.begin(9600);
+// Create a new FilzaArduino object
+FilzaArduino filza("/path/to/directory", "filename.txt");
 
-  // Create a FilzaArduino object for a file named "data.aff" in the "records" directory
-  FilzaArduino handler("/records", "data.aff");
-
-  // Check if the file exists
-  if (!handler.exists()) {
-    Serial.println("File does not exist.");
-    return;
-  }
-
-  // Write some lines to the file
-  handler.writeLine("Temperature,Humidity");
-  handler.writeLine("25.6,40");
-  handler.writeLine("26.1,38");
+// Open the file in write mode
+if (filza.open(FILE_WRITE)) {
+  // Write some data to the file
+  filza.writeLine("Hello, world!");
   
-  Serial.println("Data written to file.");
+  // Close the file
+  filza.close();
 }
 
-void loop() {
-  // Nothing to do here
+// Open the file in read mode
+if (filza.open(FILE_READ)) {
+  // Read a line from the file
+  String line = filza.readLine();
+  
+  // Print the line to the serial monitor
+  Serial.println(line);
+  
+  // Close the file
+  filza.close();
 }
+
+// Get the creation timestamp of a file
+uint32_t timestamp = filza.getTimestamp("filename.txt");
+
+// Print the timestamp to the serial monitor
+Serial.println(timestamp);
+
+// Set the creation timestamp of a file
+filza.setTimestamp("filename.txt", timestamp);
 ```
 
-## Future Enhancements
-We're constantly working on improving FilzaArduino and adding new features. Here are some enhancements we're considering for future updates:
-- Support for additional data types for reading and writing.
-- Append mode for adding data to an existing file without overwriting it.
-- Methods for moving and renaming files.
-- More advanced error handling and reporting.
+This example demonstrates how to create a new `FilzaArduino` object, open a file in write mode, write some data to the file, close the file, open the file in read mode, read a line from the file, print the line to the serial monitor, close the file again, get the creation timestamp of a file, print the timestamp to the serial monitor, and set the creation timestamp of a file.
 
-## Contributing
-We value feedback from our users. If you have any suggestions or feature requests, please feel free to share them with us!
+## API Reference
+
+Here's a brief overview of some of the methods provided by the FilzaArduino class:
+
+- `FilzaArduino(const char *path, const char *filename)`: Constructor that creates a new `FilzaArduino` object for a specified path and filename.
+- `~FilzaArduino()`: Destructor that closes any open files when a `FilzaArduino` object is destroyed.
+- `bool exists()`: Checks if a file exists.
+- `bool remove()`: Removes a file.
+- `bool open(uint8_t mode)`: Opens a file in a specified mode (e.g., `FILE_READ` or `FILE_WRITE`).
+- `void close()`: Closes an open file.
+- `void save(float value)`: Saves a float value to an open file.
+- `void save(const String &value)`: Saves a string value to an open file.
+- `float readFloat()`: Reads a float value from an open file.
+- `String readString()`: Reads a string from an open file.
+- `void writeLine(const String &line)`: Writes a line to an open file.
+- `String readLine()`: Reads a line from an open file.
+- `void writeBytes(const uint8_t *buffer, size_t size)`: Writes bytes to an open file.
+- `size_t readBytes(uint8_t *buffer, size_t size)`: Reads bytes from an open file.
+- `void appendLine(const String &line)`: Appends a line to an open file.
+- `void move(const char *newPath)`: Moves a file to a new path.
+- `void rename(const char *newName)`: Renames a file.
+- `bool createDirectory(const char *path)`: Creates a directory at a specified path.
+- `bool removeDirectory(const char *path)`: Removes a directory at a specified path.
+- `void listDirectory(const char *dirname, int numTabs = 0)`: Lists the contents of a directory.
+- `void changeDirectory(const char *path)`: Changes the current directory to a specified path.
+- `size_t getFileSize(const char *filename)`: Gets the size of a file.
+- `uint32_t getTimestamp(const char *filename)`: Gets the creation timestamp of a file.
+- `void setTimestamp(const char *filename, uint32_t timestamp)`: Sets the creation timestamp of a file.
+
+## Conclusion
+
+The FilzaArduino library is a powerful tool for working with files on an SD card using an Arduino. Whether you're building a data logger, a music player, or any other project that involves reading or writing files on an SD card, this library can make your life much easier. Give it a try today! 
+
+## Future Work
+
+As for new features, here are some suggestions:
+
+1. **File Compression**: You could add methods to compress and decompress files. This could be useful for saving storage space on the SD card.
+2. **File Streaming**: You could add methods to stream data from a file. This could be useful for applications that need to process large amounts of data that can't be loaded into memory all at once.
+3. **Directory Copying**: You could add a method to copy directories (including all subdirectories and files). Currently, your library supports moving files, but not entire directories.
+4. **File Locking**: You could add methods to lock and unlock files. This could be useful in multi-threaded applications to prevent race conditions.
+5. **File Versioning**: You could add a feature to keep track of different versions of a file. This could be useful for applications where it's important to keep track of changes over time.
+
+Remember, when adding new features, it's important to consider how they will be used, how they will affect the performance and memory usage of your library, and how they will interact with existing features. Always thoroughly test new features to ensure they work correctly and don't introduce new bugs into your code.
